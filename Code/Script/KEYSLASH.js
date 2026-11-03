@@ -1,7 +1,69 @@
 import {NOTE_NAMES,CHORD_DATABASE} from "./ChordDatabase.js"
 
+class SoundEngine {
+    constructor() {
+        this.audioContext = null;
+        this.activeSounds = new Map();
+    }
+
+    initialize() {
+        if (!this.audioContext) {
+            this.audioContext = new AudioContext();
+        }
+
+        if (this.audioContext.state === "suspended") {
+            this.audioContext.resume();
+        }
+    }
+
+    getFrequency(midiNote) {
+        return 440 * Math.pow(2, (midiNote - 69) / 12);
+    }
+
+    noteOn(midiNote) {
+        this.initialize();
+
+        this.noteOff(midiNote);
+
+        const oscillator = this.audioContext.createOscillator();
+        const gain = this.audioContext.createGain();
+
+        oscillator.type = "triangle";
+        oscillator.frequency.value = this.getFrequency(midiNote);
+
+        gain.gain.setValueAtTime(0, this.audioContext.currentTime);
+        gain.gain.linearRampToValueAtTime(
+            0.15,
+            this.audioContext.currentTime + 0.02
+        );
+
+        oscillator.connect(gain);
+        gain.connect(this.audioContext.destination);
+
+        oscillator.start();
+
+        this.activeSounds.set(midiNote, { oscillator, gain });
+    }
+
+    noteOff(midiNote) {
+        const sound = this.activeSounds.get(midiNote);
+
+        if (!sound) return;
+
+        const now = this.audioContext.currentTime;
+
+        sound.gain.gain.setTargetAtTime(0, now, 0.03);
+        sound.oscillator.stop(now + 0.15);
+
+        this.activeSounds.delete(midiNote);
+    }
+}
+
     class KeySlasherGame {
       constructor() {
+
+        this.soundEngine = new SoundEngine();
+
         this.activeDifficulty = 'Beginner';
         this.lives = 3;
         this.totalObstacles = 5;
@@ -362,30 +424,45 @@ import {NOTE_NAMES,CHORD_DATABASE} from "./ChordDatabase.js"
         this.elLives.innerText = hearts[Math.max(0, this.lives)];
       }
 
-      initVirtualPiano() {
-        const pianoContainer = document.getElementById('virtual-piano');
-        pianoContainer.innerHTML = '';
+     
+initVirtualPiano() {
+    const pianoContainer = document.getElementById('virtual-piano');
+    pianoContainer.innerHTML = '';
 
-        for (let midi = 48; midi <= 71; midi++) {
-          const isBlack = [1, 3, 6, 8, 10].includes(midi % 12);
-          const key = document.createElement('button');
-          key.dataset.midi = midi.toString();
-          
-          if (isBlack) {
+    for (let midi = 48; midi <= 71; midi++) {
+        const isBlack = [1, 3, 6, 8, 10].includes(midi % 12);
+        const key = document.createElement('button');
+        key.dataset.midi = midi.toString();
+
+        if (isBlack) {
             key.className = 'piano-key bg-slate-900 text-slate-400 h-16 w-5 -mx-2.5 z-10 rounded-b border border-slate-700 text-[8px] flex items-end justify-center pb-1';
-          } else {
+        } else {
             key.className = 'piano-key bg-slate-200 text-slate-800 h-24 w-7 rounded-b border border-slate-400 text-[9px] flex items-end justify-center pb-1 font-bold';
-          }
-
-          key.innerText = NOTE_NAMES[midi % 12];
-
-          key.addEventListener('mousedown', () => this.notePressed(midi));
-          key.addEventListener('mouseup', () => this.noteReleased(midi));
-          key.addEventListener('mouseleave', () => this.noteReleased(midi));
-
-          pianoContainer.appendChild(key);
         }
-      }
+
+        key.innerText = NOTE_NAMES[midi % 12];
+
+        key.addEventListener('pointerdown', (event) => {
+            event.preventDefault();
+            key.setPointerCapture(event.pointerId);
+
+            this.soundEngine.noteOn(midi);
+            this.notePressed(midi);
+        });
+
+        key.addEventListener('pointerup', () => {
+            this.soundEngine.noteOff(midi);
+            this.noteReleased(midi);
+        });
+
+        key.addEventListener('pointercancel', () => {
+            this.soundEngine.noteOff(midi);
+            this.noteReleased(midi);
+        });
+
+        pianoContainer.appendChild(key);
+    }
+}
 
       updatePianoKeysUI(midiNote, active) {
         const key = document.querySelector(`[data-midi="${midiNote}"]`);
