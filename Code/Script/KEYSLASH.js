@@ -1,4 +1,9 @@
-import {NOTE_NAMES,CHORD_DATABASE} from "./ChordDatabase.js"
+import {
+    getChordDatabase,
+    NOTE_NAMES
+} from './ChordDatabase.js';
+
+const CHORD_DATABASE = await getChordDatabase();
 
 class SoundEngine {
     constructor() {
