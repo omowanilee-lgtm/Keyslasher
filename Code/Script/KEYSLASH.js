@@ -6,15 +6,17 @@ class SoundEngine {
         this.activeSounds = new Map();
     }
 
-    initialize() {
-        if (!this.audioContext) {
-            this.audioContext = new AudioContext();
-        }
-
-        if (this.audioContext.state === "suspended") {
-            this.audioContext.resume();
-        }
+  initialize() {
+    if (!this.audioContext) {
+        this.audioContext = new AudioContext();
     }
+
+    if (this.audioContext.state === "suspended") {
+        this.audioContext.resume();
+    }
+
+    console.log("Audio state:", this.audioContext.state);
+}
 
     getFrequency(midiNote) {
         return 440 * Math.pow(2, (midiNote - 69) / 12);
@@ -27,7 +29,7 @@ class SoundEngine {
 
         const oscillator = this.audioContext.createOscillator();
         const gain = this.audioContext.createGain();
-
+        
         oscillator.type = "triangle";
         oscillator.frequency.value = this.getFrequency(midiNote);
 
@@ -63,6 +65,9 @@ class SoundEngine {
       constructor() {
 
         this.soundEngine = new SoundEngine();
+
+        this.elWrongNoteOverlay = document.getElementById('wrong-note-overlay'); //Wrong note overlay
+        this.wrongNoteTimer = null;
 
         this.activeDifficulty = 'Beginner';
         this.lives = 3;
@@ -104,6 +109,16 @@ class SoundEngine {
         this.initVirtualPiano();
         this.initMIDI();
       }
+
+      showWrongNote() {
+    this.elWrongNoteOverlay.classList.remove('hidden');
+
+    clearTimeout(this.wrongNoteTimer);
+
+    this.wrongNoteTimer = setTimeout(() => {
+        this.elWrongNoteOverlay.classList.add('hidden');
+    }, 500);
+}
 
       initMIDI() {
         const dot = document.getElementById('midi-status-dot');
@@ -200,23 +215,41 @@ class SoundEngine {
         }
       }
 
-      handleMIDIMessage(event) {
-        if (this.isPaused) return;
+      
+handleMIDIMessage(event) {
+    if (this.isPaused) return;
 
-        const [command, note, velocity] = event.data;
-        if (command === 144 && velocity > 0) {
-          this.notePressed(note);
-        } else if (command === 128 || (command === 144 && velocity === 0)) {
-          this.noteReleased(note);
-        }
-      }
+    const [status, note, velocity] = event.data;
+    const command = status & 0xF0;
 
-      notePressed(midiNote) {
-        if (this.isPaused) return;
-        this.activeNotes.add(midiNote);
-        this.updatePianoKeysUI(midiNote, true);
-        this.evaluateInput();
-      }
+    // MIDI key pressed
+    if (command === 0x90 && velocity > 0) {
+        this.soundEngine.noteOn(note);
+        this.notePressed(note);
+    }
+
+    // MIDI key released
+    else if (command === 0x80 || (command === 0x90 && velocity === 0)) {
+        this.soundEngine.noteOff(note);
+        this.noteReleased(note);
+    }
+}
+
+    notePressed(midiNote) {
+    if (this.isPaused) return;
+
+    this.activeNotes.add(midiNote);
+    this.updatePianoKeysUI(midiNote, true);
+
+    const playedPitchClass = midiNote % 12;
+    const targetPitchClasses = [...this.activeTargetChord.pitchClasses];
+
+    if (!targetPitchClasses.includes(playedPitchClass)) {
+        this.showWrongNote();
+    }
+
+    this.evaluateInput();
+}
 
       noteReleased(midiNote) {
         if (this.isPaused) return;
@@ -325,6 +358,7 @@ class SoundEngine {
       }
 
       startLevel() {
+        this.soundEngine.initialize();
         this.setDifficulty(this.elDifficultySelect.value);
         this.lives = 3;
         this.currentObstacleIndex = 0;
@@ -341,6 +375,9 @@ class SoundEngine {
 
         this.startLevelTimer();
         this.loadNextChord();
+
+        clearTimeout(this.wrongNoteTimer);
+        this.elWrongNoteOverlay.classList.add('hidden');
       }
 
       loadNextChord() {
