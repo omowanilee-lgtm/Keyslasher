@@ -1,4 +1,4 @@
-import { getChordDatabase, NOTE_NAMES } from "./ChordDatabase";
+import { getChordDatabase, NOTE_NAMES } from "./ChordDatabase.js";
 
 const CHORD_DATABASE = await getChordDatabase();
 
@@ -633,6 +633,4 @@ class KeySlasherGame {
   }
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  new KeySlasherGame();
-});
+new KeySlasherGame();
