@@ -6,7 +6,7 @@
   <title>KeySlasher - 2D Fighter Edition</title>
   
   <script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="/Code/Css/KEYSLASH.css">
+<link rel="stylesheet" href="./Css/KEYSLASH.css">
 
 </head>
 <body class="bg-slate-950 text-white min-h-screen flex flex-col font-sans select-none arcade-font">
@@ -117,7 +117,7 @@
         <p class="text-slate-300 text-[10px] sm:text-xs max-w-md mb-6 leading-relaxed">
           Wähle oben deinen MIDI-Anschluss aus und spiele die geforderten Akkorde!
         </p>
-        <button id="btn-start" class="bg-red-600 hover:bg-red-500 border-2 border-amber-400 text-white px-8 py-4 rounded shadow-[0_4px_0_rgba(180,8,8,1)] hover:translate-y-1 transition-all">
+        <button id="btn-start" disabled class="bg-red-600 hover:bg-red-500 border-2 border-amber-400 text-white px-8 py-4 rounded shadow-[0_4px_0_rgba(180,8,8,1)] hover:translate-y-1 transition-all">
           ROUND 1 FIGHT!
         </button>
       </div>
@@ -163,6 +163,6 @@
   </main>
 
   <!-- GAME ENGINE -->
-  <script src="/Code/Script/KEYSLASH.js" type="module"></script>
+  <script src="./Script/KEYSLASH.js" type="module"></script>
 </body>
 </html>

@@ -1,15 +1,22 @@
-import { supabase } from '@supabase/supabase-js';
+import { supabase } from "../Supabase/supabaseClient.js";
 
 export const NOTE_NAMES = [
-    'C', 'C#', 'D', 'D#', 'E', 'F',
-    'F#', 'G', 'G#', 'A', 'A#', 'B'
+  "C",
+  "C#",
+  "D",
+  "D#",
+  "E",
+  "F",
+  "F#",
+  "G",
+  "G#",
+  "A",
+  "A#",
+  "B",
 ];
 
 export async function getChordDatabase() {
-
-    const { data, error } = await supabase
-        .from('difficulties')
-        .select(`
+  const { data, error } = await supabase.from("difficulties").select(`
             name,
             time_per_chord,
             chords (
@@ -18,23 +25,22 @@ export async function getChordDatabase() {
             )
         `);
 
-    if (error) {
-        throw error;
-    }
+  if (error) {
+    throw error;
+  }
 
-    const chordDatabase = {};
+  const chordDatabase = {};
 
-    for (const difficulty of data) {
+  for (const difficulty of data) {
+    chordDatabase[difficulty.name] = {
+      timePerChord: difficulty.time_per_chord,
 
-        chordDatabase[difficulty.name] = {
-            timePerChord: difficulty.time_per_chord,
+      chords: difficulty.chords.map((chord) => ({
+        name: chord.name,
+        pitchClasses: chord.pitch_classes,
+      })),
+    };
+  }
 
-            chords: difficulty.chords.map(chord => ({
-                name: chord.name,
-                pitchClasses: chord.pitch_classes
-            }))
-        };
-    }
-
-    return chordDatabase;
+  return chordDatabase;
 }
