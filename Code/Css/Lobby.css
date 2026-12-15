@@ -1,181 +1,161 @@
 [hidden] {
   display: none !important;
 }
-body:has(#lobby:not([hidden])) {
-  background: radial-gradient(ellipse at top, #262043, #0c0b1c 75%);
-  color: #faf5ff;
-}
-#lobby {
-  width: min(940px, 94%);
-  margin: 0 auto;
-  padding: 24px 0;
-  font: 16px system-ui;
-  --gold: #ffcb60;
-}
-#lobby nav,
-.split,
-#roster,
-#levels {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-#lobby strong,
-#lobby h1,
-#lobby h2,
-#play {
-  font-family: "Press Start 2P", monospace;
-}
-#lobby strong {
-  margin-right: auto;
-  font-size: clamp(12px, 2vw, 22px);
-  letter-spacing: -1px;
-}
-#lobby span,
-#lobby small {
-  color: var(--gold);
-}
 #lobby button,
 #home {
-  cursor: pointer;
-  background: #24213e;
-  border: 2px solid #474265;
-  border-radius: 10px;
-  padding: 9px 14px;
-  font: bold 14px system-ui;
-  color: #fff;
+  background: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 5px;
+  padding: 12px;
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 700;
+}
+#home {
+  margin: 10px;
 }
 #lobby button:disabled {
   opacity: 0.55;
   cursor: default;
 }
-#lobby button:is(:hover, [aria-pressed="true"]):enabled {
-  border-color: var(--gold);
-  background: #40334a;
+#lobby button:enabled:hover,
+#home:hover {
+  background: #334155;
+  border-color: #fbbf24;
 }
-.vista {
-  position: relative;
-  overflow: hidden;
-  border: 2px solid #635498;
-  border-radius: 18px;
-  margin: 26px 0 30px;
-  height: clamp(250px, 33vw, 340px);
+#lobby button:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 3px;
 }
-.vista canvas,
-.vista:after {
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  position: absolute;
-  inset: 0;
-}
-.vista:after {
-  content: "";
-  background: linear-gradient(90deg, #120f2df5, transparent 70%);
+#lobby .vista {
+  height: clamp(230px, 34vh, 320px);
 }
 .intro {
   position: absolute;
-  left: 5%;
-  top: 30%;
-  z-index: 1;
-  max-width: 52%;
+  left: 7%;
+  top: 46%;
+  transform: translateY(-50%);
+  width: 58%;
 }
-#lobby small {
-  letter-spacing: 2px;
-  font-weight: 800;
-  font-size: 11px;
+#identity,
+#lobby h2 {
+  color: #22d3ee;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: bold;
 }
-#lobby h1 {
-  font-size: clamp(19px, 4vw, 40px);
-  margin: 16px 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+#nickname {
+  background: #000c;
+  color: #fcd34d;
+  border: 2px solid #f59e0b;
+  border-radius: 8px;
+  box-shadow: 0 0 15px #f59e0b80;
+  width: fit-content;
+  max-width: 100%;
+  font-size: clamp(18px, 3vw, 32px);
+  font-weight: 900;
+  margin: 10px 0 18px;
+  padding: 8px 18px;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
 }
 #stats {
+  font-size: clamp(11px, 1.6vw, 15px);
   font-weight: bold;
-  font-size: clamp(13px, 2vw, 17px);
 }
 #hero {
   position: absolute;
-  bottom: 12%;
-  width: 24%;
-  left: 56%;
-  z-index: 1;
-  filter: drop-shadow(0 6px 0 #16112666);
+  bottom: 28px;
+  right: 9%;
+  width: min(24%, 195px, 23vh);
 }
 #avatar svg {
   width: 88px;
 }
-.split {
-  gap: 4%;
-  align-items: start;
-}
-.split > div {
-  flex: 1;
-  min-width: 0;
+#lobby .panel,
+#auth {
+  background: #0f172a;
+  border: 2px solid #1e293b;
+  border-radius: 12px;
+  padding: 16px;
 }
 #lobby h2 {
-  font-size: 14px;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
+}
+#lobby .panel + section h2 {
+  color: #f87171;
 }
 #roster,
 #levels {
-  gap: 7px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
 }
 #lobby :is(#roster, #levels) button {
-  flex: 1;
   padding: 10px 0;
-  font-size: 13px;
-  height: 113px;
-  min-width: 0;
+  font-size: 12px;
+  height: 118px;
+  background: #020617;
+  border: 2px solid #334155;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+}
+#lobby :is(#roster, #levels) button:enabled:hover {
+  border-color: #22d3ee;
+}
+#lobby :is(#roster, #levels) button[aria-pressed="true"] {
+  border-color: #f59e0b;
+  color: #fcd34d;
+  background: #1e1b4b;
+  box-shadow: 0 0 14px #f59e0b33;
 }
 #roster svg {
-  width: 60px;
-  margin: 0 auto 6px;
+  width: min(62px, 84%);
 }
 #levels b {
-  font: bold 26px monospace;
-  display: block;
-  margin-bottom: 6px;
+  font-size: 22px;
 }
 #levels em {
-  display: block;
-  font: 12px system-ui;
-  color: #ded6f8;
-  margin-top: 6px;
+  font-size: 10px;
+  font-style: normal;
+  color: #cbd5e1;
 }
 #lobby #play,
 #lobby .gold {
-  background: #ffcb60;
-  color: #241427;
-  border-color: #ffe197;
-  box-shadow: 0 5px #be632e;
-  margin-top: 28px;
+  background: #f59e0b;
+  color: #020617;
+  border: 2px solid #fcd34d;
+  box-shadow: 0 3px #92400e;
   width: 100%;
   padding: 16px;
   font-weight: 900;
+  font-size: 14px;
 }
-#lobby #play:hover {
-  background: #ffda8b;
+#lobby #play:hover,
+#lobby .gold:hover {
+  background: #fbbf24;
 }
 #info,
 #message {
   text-align: center;
-  color: #c2b9dc;
-  font-size: 14px;
-  margin-top: 18px;
+  color: #94a3b8;
+  font: 14px/1.5 system-ui;
 }
 #auth {
   margin: auto;
   padding: 26px;
-  border-radius: 16px;
-  background: #1a1731;
   color: white;
   width: min(94%, 400px);
+  font: 16px system-ui;
+  border-color: #f59e0b;
 }
 #auth::backdrop {
-  background: #080617cc;
+  background: #020617cc;
 }
 #close {
   float: right;
@@ -183,45 +163,63 @@ body:has(#lobby:not([hidden])) {
 #auth input {
   display: block;
   padding: 10px;
-  background: #0e0b20;
+  background: #020617;
   width: 100%;
   margin: 5px 0 14px;
-  border: 1px solid #524973;
+  border: 1px solid #475569;
   border-radius: 6px;
 }
-#auth form button {
+#auth form button,
+#message {
   width: 100%;
   margin-top: 12px;
 }
-#home {
-  margin: 10px;
-}
-@media (max-width: 760px) {
-  .split {
-    display: block;
+@media (max-width: 640px) {
+  #lobby header {
+    gap: 4px;
+    padding: 12px;
   }
-  .split > div + div {
-    margin-top: 22px;
+  #lobby header > div > div {
+    font-size: clamp(12px, 4vw, 18px);
+  }
+  #lobby header button {
+    font-size: 10px;
+    padding: 10px 6px;
+  }
+  #lobby .vista {
+    height: 192px;
   }
   #hero {
-    width: 36%;
-    left: 58%;
+    width: 31%;
+    right: 3%;
   }
-  #lobby nav {
-    gap: 5px;
+  .intro {
+    left: 4%;
   }
-  #lobby nav button {
-    padding: 7px;
-    font-size: 12px;
+  #nickname {
+    padding: 6px 9px;
+    font-size: 15px;
+    max-height: 76px;
+    overflow: auto;
   }
-  #lobby {
-    padding-top: 12px;
+  #lobby .panel {
+    padding: 10px;
   }
-  .vista {
-    margin: 14px 0 20px;
-    height: 210px;
+  #lobby h2 {
+    margin-bottom: 9px;
   }
-  #lobby #play {
-    margin-top: 16px;
+  #roster,
+  #levels {
+    gap: 4px;
+  }
+  #lobby :is(#roster, #levels) button {
+    font-size: 10px;
+    height: 94px;
+  }
+  #roster svg {
+    width: 48px;
+  }
+  #levels b {
+    font-size: 16px;
   }
 }

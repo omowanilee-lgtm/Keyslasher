@@ -1,5 +1,5 @@
 import { supabase } from "../Supabase/supabaseClient.js";
-import { heroes, sprite, landscape } from "./Art.js";
+import { heroes, sprite } from "./Art.js";
 const $ = (id) => document.getElementById(id);
 const stages = ["Leicht", "Mittel", "Schwer", "Pro"];
 const day = (offset = 0) =>
@@ -110,7 +110,6 @@ export function advance() {
   return true;
 }
 export async function lobby(game) {
-  landscape(document.querySelector(".vista canvas"));
   $("account").onclick = () => $("auth").showModal();
   $("close").onclick = () => $("auth").close();
   $("logout").onclick = async () => {
