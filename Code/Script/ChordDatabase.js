@@ -1,4 +1,4 @@
-import { supabase } from "../Supabase/supabaseClient.js";
+import { catalog } from "../Supabase/supabaseClient.js";
 
 export const NOTE_NAMES = [
   "C",
@@ -16,7 +16,7 @@ export const NOTE_NAMES = [
 ];
 
 export async function getChordDatabase() {
-  const { data, error } = await supabase.from("difficulties").select(`
+  const { data, error } = await catalog.from("difficulties").select(`
             name,
             time_per_chord,
             chords (

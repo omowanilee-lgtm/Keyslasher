@@ -8,9 +8,31 @@
   <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="./Css/KEYSLASH.css">
 
-</head>
+<link rel="stylesheet" href="./Css/Lobby.css"></head>
 <body class="bg-slate-950 text-white min-h-screen flex flex-col font-sans select-none arcade-font">
 
+<section id="lobby">
+<nav><strong>KEY<span>SLASHER</span></strong><button id="account">Anmelden</button><button id="logout" hidden>Abmelden</button></nav>
+<section class="vista">
+<canvas width="360" height="144"></canvas>
+<div class="intro"><small id="identity">GASTSPIEL</small><h1 id="nickname">Gast</h1>
+<div id="stats"></div></div>
+<div id="hero"></div>
+</section>
+<div class="split"><div><h2>Dein Avatar</h2><div id="roster"></div></div>
+<div><h2>Deine Reise</h2><div id="levels"></div></div></div>
+<button id="play" disabled>Laden …</button>
+<p id="info" role="status"></p>
+<dialog id="auth"><button id="close" aria-label="Schließen">×</button>
+<form id="credentials"><h2>Spielerkonto</h2><p style="font-size:13px;margin:12px 0">Gastfortschritt bleibt lokal. Dein Konto hat einen eigenen Spielstand.</p>
+<label>Spielername<input id="nick" maxlength="24" autocomplete="nickname" placeholder="Nur bei Registrierung"></label>
+<label>E-Mail<input id="email" type="email" autocomplete="email" required></label>
+<label>Passwort<input id="password" type="password" autocomplete="current-password" required></label>
+<button class="gold">Anmelden</button><button value="signup">Registrieren</button>
+<p id="message" role="status"></p></form></dialog>
+</section>
+<section id="arena" hidden>
+<button id="home">‹ Hauptmenü</button>
   <header class="bg-slate-900 border-b-4 border-amber-500 p-4 flex flex-wrap justify-between items-center gap-4 shadow-2xl">
     <div>
       <h1 class="text-xl sm:text-2xl font-black tracking-widest text-amber-400 drop-shadow-[0_4px_0_rgba(0,0,0,1)]">
@@ -113,12 +135,12 @@
       <!-- OVERLAYS -->
       <!-- Start Screen -->
       <div id="start-screen" class="absolute inset-0 bg-black/90 z-30 flex flex-col items-center justify-center p-6 text-center">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-amber-400 mb-4 drop-shadow-[0_3px_0_rgba(239,68,68,1)]">STAGE 1: READY?</h2>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-amber-400 mb-4 drop-shadow-[0_3px_0_rgba(239,68,68,1)]">BEREIT?</h2>
         <p class="text-slate-300 text-[10px] sm:text-xs max-w-md mb-6 leading-relaxed">
-          Wähle oben deinen MIDI-Anschluss aus und spiele die geforderten Akkorde!
+          Spiele mit MIDI, Touch oder den Tasten A W S E D F T G Z H U J.
         </p>
-        <button id="btn-start" disabled class="bg-red-600 hover:bg-red-500 border-2 border-amber-400 text-white px-8 py-4 rounded shadow-[0_4px_0_rgba(180,8,8,1)] hover:translate-y-1 transition-all">
-          ROUND 1 FIGHT!
+        <button id="btn-start" class="bg-red-600 hover:bg-red-500 border-2 border-amber-400 text-white px-8 py-4 rounded shadow-[0_4px_0_rgba(180,8,8,1)] hover:translate-y-1 transition-all">
+          START
         </button>
       </div>
 
@@ -142,14 +164,14 @@
 
       <!-- Level Complete Screen -->
       <div id="level-complete-screen" class="absolute inset-0 bg-amber-950/95 z-30 flex flex-col items-center justify-center p-6 text-center hidden">
-        <h2 class="text-3xl sm:text-4xl font-extrabold text-amber-400 mb-2 drop-shadow-[0_4px_0_rgba(0,0,0,1)]">YOU WIN! 🏆</h2>
-        <p class="text-slate-300 text-[10px] mb-6">STAGE CLEARED PERFECT!</p>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-amber-400 mb-2 drop-shadow-[0_4px_0_rgba(0,0,0,1)]">SIEG! 🏆</h2><p id="result" class="text-xs mb-3" role="status"></p>
+        <p class="text-slate-300 text-[10px] mb-6">LEVEL GESCHAFFT!</p>
         <div class="flex gap-4">
           <button id="btn-replay" class="bg-slate-800 hover:bg-slate-700 border border-slate-500 text-white px-4 py-2 text-[10px]">
-            REPLAY
+            NOCHMAL
           </button>
           <button id="btn-next" class="bg-amber-500 hover:bg-amber-400 border-2 border-amber-300 text-black px-6 py-2 text-[10px] font-bold">
-            NEXT LEVEL
+            WEITER
           </button>
         </div>
       </div>
@@ -157,12 +179,12 @@
 
     <!-- VIRTUAL PIANO -->
     <div class="bg-slate-900 p-4 rounded-xl border-2 border-slate-800 flex flex-col items-center shadow-xl">
-      <div class="text-[9px] text-slate-400 mb-2 uppercase">ARCADE KEYBOARD CONTROLLER</div>
+      <div class="text-[9px] text-slate-400 mb-2 uppercase">A W S E D F T G Z H U J · MIDI · TOUCH</div>
       <div id="virtual-piano" class="flex justify-center bg-black p-2 rounded border border-slate-800 overflow-x-auto max-w-full"></div>
     </div>
   </main>
 
-  <!-- GAME ENGINE -->
+</section>
   <script src="./Script/KEYSLASH.js" type="module"></script>
 </body>
 </html>

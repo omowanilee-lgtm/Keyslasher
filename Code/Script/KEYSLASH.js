@@ -1,6 +1,7 @@
 import { getChordDatabase, NOTE_NAMES } from "./ChordDatabase.js";
 
-const CHORD_DATABASE = await getChordDatabase();
+import { lobby, advance, win } from "./Lobby.js";
+let CHORD_DATABASE;
 
 class SoundEngine {
   constructor() {
@@ -111,7 +112,7 @@ class KeySlasherGame {
 
     this.initUIEventListeners();
     this.initVirtualPiano();
-    this.initMIDI();
+
   }
 
   showWrongNote() {
@@ -135,7 +136,6 @@ class KeySlasherGame {
       );
       this.elMidiSelect.innerHTML =
         '<option value="">HTTPS oder localhost erforderlich</option>';
-      this.setMidiStartEnabled(false);
       return;
     }
 
@@ -147,7 +147,6 @@ class KeySlasherGame {
       );
       this.elMidiSelect.innerHTML =
         '<option value="">Browser unterstützt kein Web MIDI</option>';
-      this.setMidiStartEnabled(false);
       return;
     }
 
@@ -180,7 +179,6 @@ class KeySlasherGame {
       );
       this.elMidiSelect.innerHTML =
         '<option value="">Zugriff blockiert – Berechtigung prüfen</option>';
-      this.setMidiStartEnabled(false);
     } finally {
       this.midiRequestInProgress = false;
     }
@@ -194,9 +192,7 @@ class KeySlasherGame {
     text.title = details;
   }
 
-  setMidiStartEnabled(enabled) {
-    document.getElementById("btn-start").disabled = !enabled;
-  }
+
 
   updateMidiDeviceList() {
     if (!this.midiAccess) return;
@@ -219,7 +215,6 @@ class KeySlasherGame {
         this.selectedMidiInput.onmidimessage = null;
       }
       this.selectedMidiInput = null;
-      this.setMidiStartEnabled(false);
       return;
     }
 
@@ -248,7 +243,6 @@ class KeySlasherGame {
 
     if (!selectedId || !this.midiAccess) {
       this.selectedMidiInput = null;
-      this.setMidiStartEnabled(false);
       return;
     }
 
@@ -261,7 +255,6 @@ class KeySlasherGame {
         "bg-emerald-500",
         `Verbunden mit ${input.name || "MIDI Input"}.`,
       );
-      this.setMidiStartEnabled(true);
     } else {
       this.selectedMidiInput = null;
       this.setMidiStatus(
@@ -269,7 +262,6 @@ class KeySlasherGame {
         "bg-red-500",
         "Das ausgewählte MIDI-Gerät ist nicht mehr verfügbar. Drücke Scan.",
       );
-      this.setMidiStartEnabled(false);
     }
   }
 
@@ -331,7 +323,7 @@ class KeySlasherGame {
     this.elPlayedNotes.innerText =
       noteNames.length > 0 ? noteNames.join(" - ") : "-";
 
-    if (!this.activeTargetChord || activePitchClasses.length === 0) return;
+    if (!this.gameStarted || this.isPaused || !this.activeTargetChord || activePitchClasses.length === 0) return;
 
     const target = [...this.activeTargetChord.pitchClasses].sort(
       (a, b) => a - b,
@@ -347,6 +339,9 @@ class KeySlasherGame {
   }
 
   handleCorrectChord() {
+    this.activeTargetChord = null;
+    clearInterval(this.chordTimerInterval);
+    const round = this.round;
     this.activeNotes.clear();
     this.clearPianoHighlights();
 
@@ -361,6 +356,7 @@ class KeySlasherGame {
       this.elAvatar.classList.remove("fighter-slash");
       this.elAvatar.classList.add("fighter-idle");
 
+      if (!this.gameStarted || round !== this.round) return;
       this.currentObstacleIndex++;
 
       if (this.currentObstacleIndex >= this.totalObstacles) {
@@ -423,6 +419,10 @@ class KeySlasherGame {
   }
 
   startLevel() {
+    this.round = Symbol();
+    this.activeNotes.clear();
+    this.clearPianoHighlights();
+    this.elLevelTimer.innerText="03:00";
     this.soundEngine.initialize();
     this.setDifficulty(this.elDifficultySelect.value);
     this.lives = 3;
@@ -522,6 +522,7 @@ class KeySlasherGame {
     this.gameStarted = false;
     this.stopAllTimers();
     this.elLevelCompleteScreen.classList.remove("hidden");
+    win(this.lives);
   }
 
   updateLivesUI() {
@@ -623,14 +624,33 @@ class KeySlasherGame {
     });
 
     document.getElementById("btn-next").addEventListener("click", () => {
-      const diffs = ["Beginner", "Intermediate", "Advanced", "Pro"];
-      const currentIndex = diffs.indexOf(this.activeDifficulty);
-      if (currentIndex < diffs.length - 1) {
-        this.setDifficulty(diffs[currentIndex + 1]);
-      }
-      this.startLevel();
+      if (advance()) this.startLevel();
+    });
+
+    const pianoKeys = "awsedftgzhuj";
+    const held = new Set();
+    window.addEventListener("keydown", e => {
+      const index = pianoKeys.indexOf(e.key.toLowerCase());
+      if (!this.gameStarted || this.isPaused || e.repeat || e.ctrlKey || e.metaKey || e.altKey || index<0 || e.key.length!==1) return;
+      held.add(index);
+      this.soundEngine.noteOn(60+index);
+      this.notePressed(60+index);
+    });
+    window.addEventListener("keyup", e => {
+      const index = pianoKeys.indexOf(e.key.toLowerCase());
+      if (!held.delete(index)) return;
+      this.soundEngine.noteOff(60+index);
+      this.noteReleased(60+index);
     });
   }
 }
 
-new KeySlasherGame();
+try {
+  CHORD_DATABASE = await getChordDatabase();
+  for (const option of document.getElementById("difficulty-select").options) {
+    if (!CHORD_DATABASE[option.value]?.chords.length) throw Error(option.value);
+  }
+  await lobby(new KeySlasherGame());
+} catch(error) {
+  document.getElementById("info").textContent="Laden fehlgeschlagen: "+error.message;
+}
