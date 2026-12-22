@@ -1,6 +1,6 @@
 import { getChordDatabase, NOTE_NAMES } from "./ChordDatabase.js";
 
-import { lobby, advance, win } from "./Lobby.js";
+import { lobby, advance, win, getPlayerXP } from "./Lobby.js";
 let CHORD_DATABASE;
 
 class SoundEngine {
@@ -110,9 +110,37 @@ class KeySlasherGame {
     );
     this.elGameOverReason = document.getElementById("game-over-reason");
 
+    this.resetStats();
     this.initUIEventListeners();
     this.initVirtualPiano();
 
+  }
+
+  resetStats() {
+    this.score = 0;
+    this.combo = 0;
+    this.correctNotes = 0;
+    this.wrongNotes = 0;
+    this.missed = 0;
+    this.completedChords = 0;
+    this.baseXP = getPlayerXP();
+    this.updateStats();
+  }
+
+  updateStats() {
+    const total = this.correctNotes + this.wrongNotes;
+    const xp = this.baseXP + Math.floor(500 * this.completedChords / Math.max(1, this.totalObstacles));
+    const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+    set("ks-score", String(this.score).padStart(6, "0"));
+    set("ks-combo", "x" + this.combo);
+    set("ks-accuracy", total ? Math.round(100 * this.correctNotes / total) + "%" : "—");
+    set("ks-xp", xp + " / Lv." + (1 + Math.floor(xp / 500)));
+    set("ks-progress-label", this.completedChords + "/" + this.totalObstacles);
+    set("ks-correct", "CORRECT: " + this.correctNotes);
+    set("ks-wrong", "WRONG: " + this.wrongNotes);
+    set("ks-missed", "MISSED: " + this.missed);
+    const bar = document.getElementById("ks-progress");
+    if (bar) { bar.max = Math.max(1, this.totalObstacles); bar.value = this.completedChords; }
   }
 
   showWrongNote() {
@@ -287,17 +315,23 @@ class KeySlasherGame {
   notePressed(midiNote) {
     if (this.isPaused) return;
 
+    if (this.activeNotes.has(midiNote)) return;
     this.activeNotes.add(midiNote);
     this.updatePianoKeysUI(midiNote, true);
 
-    if (!this.activeTargetChord) return;
+    if (!this.gameStarted || !this.activeTargetChord) return;
 
     const playedPitchClass = midiNote % 12;
     const targetPitchClasses = [...this.activeTargetChord.pitchClasses];
 
     if (!targetPitchClasses.includes(playedPitchClass)) {
+      this.wrongNotes++;
+      this.combo = 0;
       this.showWrongNote();
+    } else {
+      this.correctNotes++;
     }
+    this.updateStats();
 
     this.evaluateInput();
   }
@@ -339,6 +373,10 @@ class KeySlasherGame {
   }
 
   handleCorrectChord() {
+    this.combo++;
+    this.score += 100 * this.combo;
+    this.completedChords++;
+    this.updateStats();
     this.activeTargetChord = null;
     clearInterval(this.chordTimerInterval);
     const round = this.round;
@@ -369,6 +407,9 @@ class KeySlasherGame {
   }
 
   handleWrongAttempt(reason) {
+    this.combo = 0;
+    if (reason === "timeout") this.missed++;
+    this.updateStats();
     this.lives--;
     this.updateLivesUI();
 
@@ -427,6 +468,7 @@ class KeySlasherGame {
     this.setDifficulty(this.elDifficultySelect.value);
     this.lives = 3;
     this.currentObstacleIndex = 0;
+    this.resetStats();
     this.levelTimeRemaining = 180;
     this.isPaused = false;
     this.gameStarted = true;
@@ -492,6 +534,7 @@ class KeySlasherGame {
 
   resumeTimers() {
     this.startLevelTimer();
+    if (!this.activeTargetChord) return;
 
     if (this.chordTimerInterval) clearInterval(this.chordTimerInterval);
     this.chordTimerInterval = setInterval(() => {
@@ -522,7 +565,7 @@ class KeySlasherGame {
     this.gameStarted = false;
     this.stopAllTimers();
     this.elLevelCompleteScreen.classList.remove("hidden");
-    win(this.lives);
+    win(this.lives, this.score);
   }
 
   updateLivesUI() {
