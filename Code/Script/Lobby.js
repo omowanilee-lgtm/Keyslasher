@@ -75,7 +75,8 @@ async function saveProfile(avatar) {
     localStorage.setItem(key, JSON.stringify(player));
   }
 }
-export async function win(hearts) {
+export function getPlayerXP() { return (player.wins || 0) * 500; }
+export async function win(hearts, arcadeScore) {
   const lvl = stage,
     score = lvl * 100 + 25 * hearts;
   lock(true);
@@ -95,7 +96,7 @@ export async function win(hearts) {
     }
     render();
     $("result").textContent =
-      score + " Punkte · Serie: " + player.streak + " 🔥";
+      arcadeScore + " Arcade-Punkte · " + score + " Profil-Punkte · Serie: " + player.streak + " 🔥";
   } catch (e) {
     $("result").textContent = "Speichern fehlgeschlagen: " + e.message;
   } finally {
