@@ -7,59 +7,70 @@ class SoundEngine {
   constructor() {
     this.audioContext = null;
     this.activeSounds = new Map();
+    this.piano = null;
+    this.loading = null;
+    this.preload();
+  }
+
+  preload() {
+    if (this.loading) return this.loading;
+    this.loading = (async () => {
+      try {
+        this.audioContext ||= new AudioContext();
+        const { default: Soundfont } = await import(
+          /* @vite-ignore */ "https://cdn.jsdelivr.net/npm/soundfont-player@0.12.0/+esm"
+        );
+        this.piano = await Soundfont.instrument(
+          this.audioContext, "acoustic_grand_piano",
+          { soundfont: "MusyngKite", format: "mp3" }
+        );
+      } catch (error) {
+        console.warn("Piano samples unavailable; using fallback sound.", error);
+      }
+    })();
+    return this.loading;
   }
 
   initialize() {
-    if (!this.audioContext) {
-      this.audioContext = new AudioContext();
-    }
-
+    this.audioContext ||= new AudioContext();
     if (this.audioContext.state === "suspended") {
-      this.audioContext.resume();
+      this.audioContext.resume().catch(console.warn);
     }
-
-    console.log("Audio state:", this.audioContext.state);
-  }
-
-  getFrequency(midiNote) {
-    return 440 * Math.pow(2, (midiNote - 69) / 12);
+    this.preload();
   }
 
   noteOn(midiNote) {
     this.initialize();
-
     this.noteOff(midiNote);
-
+    const now = this.audioContext.currentTime;
+    if (this.piano) {
+      const voice = this.piano.play(midiNote, now, { gain: 0.35, release: 0.25 });
+      if (voice) this.activeSounds.set(midiNote, { voice });
+      return;
+    }
     const oscillator = this.audioContext.createOscillator();
     const gain = this.audioContext.createGain();
-
     oscillator.type = "triangle";
-    oscillator.frequency.value = this.getFrequency(midiNote);
-
-    gain.gain.setValueAtTime(0, this.audioContext.currentTime);
-    gain.gain.linearRampToValueAtTime(
-      0.15,
-      this.audioContext.currentTime + 0.02,
-    );
-
+    oscillator.frequency.value = 440 * Math.pow(2, (midiNote - 69) / 12);
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.12, now + 0.02);
     oscillator.connect(gain);
     gain.connect(this.audioContext.destination);
-
     oscillator.start();
-
     this.activeSounds.set(midiNote, { oscillator, gain });
   }
 
   noteOff(midiNote) {
     const sound = this.activeSounds.get(midiNote);
-
     if (!sound) return;
-
     const now = this.audioContext.currentTime;
-
-    sound.gain.gain.setTargetAtTime(0, now, 0.03);
-    sound.oscillator.stop(now + 0.15);
-
+    if (sound.voice) {
+      sound.voice.stop(now);
+    } else {
+      sound.gain.gain.cancelScheduledValues(now);
+      sound.gain.gain.setTargetAtTime(0, now, 0.03);
+      sound.oscillator.stop(now + 0.15);
+    }
     this.activeSounds.delete(midiNote);
   }
 }
