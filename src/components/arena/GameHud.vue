@@ -43,4 +43,15 @@
       </select>
     </div>
   </div>
+  <section class="bg-slate-900/90 border-4 border-slate-800 p-3 rounded-lg flex flex-col gap-3">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-slate-950 p-3 rounded"><div class="text-[10px] text-slate-400">SCORE</div><div id="ks-score" class="text-amber-400 font-bold">000000</div></div>
+      <div class="bg-slate-950 p-3 rounded"><div class="text-[10px] text-slate-400">COMBO</div><div id="ks-combo" class="text-cyan-400 font-bold">x0</div></div>
+      <div class="bg-slate-950 p-3 rounded"><div class="text-[10px] text-slate-400">ACCURACY</div><div id="ks-accuracy" class="text-green-400 font-bold">—</div></div>
+      <div class="bg-slate-950 p-3 rounded"><div class="text-[10px] text-slate-400">XP / LEVEL</div><div id="ks-xp" class="text-purple-400 font-bold">0 / Lv.1</div></div>
+    </div>
+    <div class="flex justify-between text-[10px] text-slate-400"><span>STAGE PROGRESS</span><span id="ks-progress-label">0/0</span></div>
+    <progress id="ks-progress" class="w-full h-2 accent-amber-400" value="0" max="1" aria-label="Stage progress"></progress>
+    <div class="flex justify-between text-[10px]"><span id="ks-correct" class="text-green-400">CORRECT: 0</span><span id="ks-wrong" class="text-red-400">WRONG: 0</span><span id="ks-missed" class="text-amber-400">MISSED: 0</span></div>
+  </section>
 </template>
